@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useState } from 'react';
-import { AppState as RNAppState, KeyboardAvoidingView, Platform, Pressable, StatusBar as RNStatusBar, Text, View } from 'react-native';
+import { AppState as RNAppState, KeyboardAvoidingView, Linking, Platform, Pressable, StatusBar as RNStatusBar, Text, View } from 'react-native';
 import CalendarScreen from './src/screens/CalendarScreen';
 import CloudSync from './src/CloudSync';
 import DutyNotifier from './src/DutyNotifier';
@@ -10,7 +10,8 @@ import TeamScreen, { openTeamForm } from './src/screens/TeamScreen';
 import { installReferrerCode } from './src/lib/referrer';
 import TesterBanner from './src/TesterBanner';
 import InviteAppCard from './src/InviteAppCard';
-import { autoLeaveKakao, codeFromUrl, inKakaoBrowser, openInExternalBrowser } from './src/lib/link';
+import { autoLeaveKakao, autoOpenApp, codeFromLink, codeFromUrl, inKakaoBrowser, openInExternalBrowser } from './src/lib/link';
+import { normCode, validCode } from './src/cloud';
 import { WD, fromIdx, idx, parse, wdOf } from './src/lib/date';
 import { eff } from './src/lib/shift';
 import { bump } from './src/lib/usage';
@@ -31,7 +32,7 @@ function Shell(): React.ReactElement {
   const t = useTheme();
   const { state, update, today } = useStore();
   const [tab, setTab] = useState<Tab>(codeFromUrl() ? 'team' : 'cal');
-  useEffect(() => { if (Platform.OS === 'web') autoLeaveKakao(); }, []);
+  useEffect(() => { if (Platform.OS === 'web') { autoLeaveKakao(); autoOpenApp(); } }, []);
   // 구글 플레이 초대 링크로 설치했다면, 처음 열 때 팀 "코드로 들어가기"에 초대 코드를 채워 줍니다.
   useEffect(() => {
     installReferrerCode().then((cd) => {
@@ -40,6 +41,21 @@ function Shell(): React.ReactElement {
       setTab('team');
       openTeamForm('join', cd);
     }).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // 초대 링크(fireshift://join?code=...)로 앱이 열리면 팀 "코드로 들어가기"에 초대 코드를 채워 줍니다.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const take = (url?: string | null): void => {
+      const cd = normCode(codeFromLink(url || ''));
+      if (!cd || !validCode(cd)) return;
+      update((s) => ({ ...s, teamOn: true }));
+      setTab('team');
+      setTimeout(() => openTeamForm('join', cd), 300);
+    };
+    Linking.getInitialURL().then(take).catch(() => undefined);
+    const sub = Linking.addEventListener('url', (e) => take(e.url));
+    return () => sub.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -23,6 +23,23 @@ export function playInviteLink(code: string): string {
   return PLAY_URL + '&referrer=' + encodeURIComponent('code=' + code);
 }
 
+/** 주소(웹 주소나 fireshift://join?code=...)에서 초대 코드를 꺼냅니다. */
+export function codeFromLink(url: string): string {
+  const m = /[?&]code=([^&#]+)/.exec(url || '');
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
+}
+
+/**
+ * 안드로이드 폰 브라우저용 "앱 열기" 주소입니다.
+ * 앱이 깔려 있으면 앱이 열리면서 초대 코드가 들어가고(fireshift://join?code=...),
+ * 앱이 없으면 구글 플레이 설치 화면으로 갑니다(설치 뒤 처음 열 때 코드가 자동으로 채워짐).
+ */
+export function appOpenLink(code: string): string {
+  return 'intent://join?code=' + encodeURIComponent(code)
+    + '#Intent;scheme=fireshift;package=kr.fireshift.app;S.browser_fallback_url=' + encodeURIComponent(playInviteLink(code)) + ';end';
+}
+
 /** 가입을 마치면 주소의 ?code= 를 지웁니다. */
 export function clearCodeFromUrl(): void {
   const g = globalThis as unknown as { history?: { replaceState?: (a: unknown, b: string, c: string) => void }; location?: { pathname?: string } };
@@ -44,6 +61,28 @@ export function openInExternalBrowser(): void {
   const href = (w.location && w.location.href) || '';
   if (!href || !w.location) return;
   w.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(href);
+}
+
+/** 안드로이드 폰인지 */
+export function onAndroidWeb(): boolean {
+  const ua = (web().navigator && web().navigator!.userAgent) || '';
+  return /Android/i.test(ua);
+}
+
+/**
+ * 안드로이드 폰 브라우저에서 초대 링크(?code=)로 들어오면, 한 번만 자동으로 앱(없으면 구글 플레이)으로 넘깁니다.
+ * 카카오톡 안 브라우저에서는 먼저 크롬 등으로 넘어간 뒤에 합니다.
+ */
+export function autoOpenApp(): void {
+  const code = codeFromUrl();
+  if (!code || !onAndroidWeb() || inKakaoBrowser()) return;
+  const w = web();
+  const ss = w.sessionStorage;
+  try {
+    if (ss && ss.getItem('fs-app') === '1') return;
+    if (ss) ss.setItem('fs-app', '1');
+  } catch (e) { /* 저장 불가면 그냥 진행 */ }
+  try { if (w.location) w.location.href = appOpenLink(code); } catch (e) { /* 열리지 않으면 웹 그대로 */ }
 }
 
 /** 카카오톡 브라우저면 한 번만 자동으로 외부 브라우저로 넘깁니다. */

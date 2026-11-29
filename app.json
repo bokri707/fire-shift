@@ -2,6 +2,7 @@
   "expo": {
     "name": "소방 교대달력",
     "slug": "fire-shift",
+    "scheme": "fireshift",
     "plugins": [
       [
         "expo-splash-screen",
