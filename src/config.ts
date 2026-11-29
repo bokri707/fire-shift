@@ -11,9 +11,9 @@ export const TERMS_URL = 'https://fire-shift.fire-shift-app.workers.dev/terms.ht
 
 // 안드로이드 테스터 모집 안내(웹의 안드로이드 폰 브라우저에서만 보이는 배너) 스위치입니다.
 // true = 배너가 보입니다. 모집이 끝나면 false로 바꿔서 올리면 모두에게서 사라집니다.
-export const TESTER_RECRUIT = true;
+export const TESTER_RECRUIT = false; // 2026-11-29 정식 출시되어 끔
 
 // 구글 플레이 앱 주소와 공개 여부입니다. 비공개 테스트 중에는 테스터만 설치할 수 있어서 false로 둡니다.
 // 정식 출시(프로덕션)가 되면 true로 바꿔 올리세요. 웹 초대 링크 화면에 "구글 플레이에서 설치" 버튼이 나옵니다.
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=kr.fireshift.app';
-export const PLAY_PUBLIC = false;
+export const PLAY_PUBLIC = true; // 2026-11-29 정식 출시 확인 후 켬
