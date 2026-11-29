@@ -4,6 +4,7 @@
     "slug": "fire-shift",
     "scheme": "fireshift",
     "plugins": [
+      "./plugins/optional-portrait",
       [
         "expo-splash-screen",
         {
