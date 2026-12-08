@@ -13,7 +13,7 @@ export interface Theme {
   sun: string; sat: string; hol: string; bad: string;
 }
 
-const light: Theme = {
+export const lightTheme: Theme = {
   dark: false,
   bg: '#EDF0F3', surface: '#FFFFFF', ink: '#14202B', ink2: '#566470', line: '#D6DCE2',
   accent: '#1E4B6B', onAccent: '#FFFFFF', meet: '#E65100', onMeet: '#FFFFFF',
@@ -25,7 +25,7 @@ const light: Theme = {
   sun: '#D32F2F', sat: '#2D62AE', hol: '#D32F2F', bad: '#C62828',
 };
 
-const dark: Theme = {
+export const darkTheme: Theme = {
   dark: true,
   bg: '#0F161C', surface: '#17212A', ink: '#E7ECF0', ink2: '#9BA9B4', line: '#2A3743',
   accent: '#8CC0E6', onAccent: '#0B1820', meet: '#FF9800', onMeet: '#1A0F00',
@@ -38,7 +38,7 @@ const dark: Theme = {
 };
 
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? dark : light;
+  return useColorScheme() === 'dark' ? darkTheme : lightTheme;
 }
 
 export function kindColors(t: Theme, k: Kind): { fg: string; bg: string } {
