@@ -4,6 +4,7 @@ import { AppState as RNAppState } from 'react-native';
 import { fromIdx, idx, todayISO } from './lib/date';
 import { Person, THREE, roster } from './lib/shift';
 import { AppState } from './types';
+import { updateWidget } from './widget/update';
 
 const KEY = 'fire-shift-rn-v1';
 
@@ -131,7 +132,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }): Reac
 
   useEffect(() => {
     if (!state || !loaded.current) return;
-    const h = setTimeout(() => { AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => undefined); }, 300);
+    const h = setTimeout(() => {
+      AsyncStorage.setItem(KEY, JSON.stringify(state)).catch(() => undefined);
+      updateWidget(state); // 홈 화면 위젯(안드로이드)도 새 근무표로 다시 그림
+    }, 300);
     return () => clearTimeout(h);
   }, [state]);
 
