@@ -1,12 +1,14 @@
-// 앱에서 근무 정보가 바뀌면 홈 화면 위젯도 바로 다시 그립니다.
+// 앱에서 근무 정보가 바뀌면 홈 화면 위젯(세 가지 크기 모두)도 바로 다시 그립니다.
 import { requestWidgetUpdate } from 'react-native-android-widget';
 import { AppState } from '../types';
-import { WIDGET_NAME } from './DutyWidget';
-import { renderDuty } from './render';
+import { WIDGET_NAMES } from './DutyWidget';
+import { renderWidgetFor } from './render';
 
 export function updateWidget(state: AppState): void {
-  requestWidgetUpdate({
-    widgetName: WIDGET_NAME,
-    renderWidget: (info) => renderDuty(state, info.width),
-  }).catch(() => undefined);
+  WIDGET_NAMES.forEach((name) => {
+    requestWidgetUpdate({
+      widgetName: name,
+      renderWidget: (info) => renderWidgetFor(name, state, info.width, info.height),
+    }).catch(() => undefined);
+  });
 }

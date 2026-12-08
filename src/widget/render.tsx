@@ -6,7 +6,7 @@ import { todayISO } from '../lib/date';
 import { THREE } from '../lib/shift';
 import { darkTheme, lightTheme } from '../theme';
 import { AppState } from '../types';
-import { DutyWidget } from './DutyWidget';
+import { DutyWidget, MonthWidget, SmallWidget, WIDGET_MONTH, WIDGET_SMALL } from './DutyWidget';
 
 const KEY = 'fire-shift-rn-v1'; // store.tsx와 같은 키
 
@@ -23,10 +23,11 @@ export async function loadState(): Promise<AppState | null> {
 }
 
 /** 밝은 화면·어두운 화면 두 가지를 함께 넘기면 폰 설정에 맞는 쪽이 보입니다. */
-export function renderDuty(state: AppState | null, width: number): WidgetRepresentation {
+export function renderWidgetFor(name: string, state: AppState | null, width: number, height: number): WidgetRepresentation {
   const today = todayISO();
+  const W = name === WIDGET_SMALL ? SmallWidget : name === WIDGET_MONTH ? MonthWidget : DutyWidget;
   return {
-    light: <DutyWidget state={state} today={today} t={lightTheme} width={width} />,
-    dark: <DutyWidget state={state} today={today} t={darkTheme} width={width} />,
+    light: <W state={state} today={today} t={lightTheme} width={width} height={height} />,
+    dark: <W state={state} today={today} t={darkTheme} width={width} height={height} />,
   };
 }
